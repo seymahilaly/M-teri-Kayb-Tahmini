@@ -234,7 +234,6 @@ with tab_demo:
         if result:
             score = result["score"]
             is_risk = score >= result["threshold"]
-            st.markdown('<div class="riskbox">', unsafe_allow_html=True)
             st.metric("Model risk skoru", format_percent(score))
             st.progress(min(max(score, 0), 1))
             if is_risk:
@@ -258,7 +257,6 @@ with tab_demo:
                 result["values"]["MonthsInService"] <= model_df["MonthsInService"].quantile(.25),
             ]):
                 st.write("• Aboneyi izle; kampanya öncesi teklif maliyeti ve müşteri değerini karşılaştır.")
-            st.markdown('</div>', unsafe_allow_html=True)
             st.caption("Aksiyonlar eşik tabanlı demo önerileridir; model tarafından öğrenilmiş nedensel açıklamalar değildir.")
         else:
             st.info("Soldan bir profil seçip değerleri ayarlayın, ardından **Riski hesapla** düğmesine basın.")
