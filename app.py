@@ -180,19 +180,15 @@ with tab_demo:
     left, right = st.columns([1.04, .96], gap="large")
     with left:
         model_name = st.selectbox("Tahmin modeli", list(models))
-        sample_class = st.radio(
-            "Gerçek sonucu bilinen örnek müşteri", ["Ayrılmış", "Kalmış"], horizontal=True
-        )
-        label = 1 if sample_class == "Ayrılmış" else 0
-        candidates = test_rows[test_rows["Churn"] == label].drop(columns="Churn")
+        candidates = test_rows.drop(columns="Churn")
         candidate_ids = candidates.index.to_list()
         chosen_index = st.selectbox(
             "Örnek kayıt", candidate_ids[:100],
             format_func=lambda idx: f"Anonim örnek #{candidate_ids.index(idx)+1:03d}",
-            key=f"sample_record_{label}",
+            key="sample_record",
         )
         base = candidates.loc[chosen_index]
-        st.caption("Müşteri kimliği gösterilmez. Demoda gerçek etiket yalnızca seçilen örnek için bilinir.")
+        st.caption("Müşteri kimliği gösterilmez. Örnek kayıt, risk tahmini için başlangıç profili olarak kullanılır.")
         with st.form("scenario"):
             values = {}
             for feature, label_text, step in [
@@ -229,7 +225,7 @@ with tab_demo:
             score = float(models[model_name].predict_proba(pd.DataFrame([scenario]))[0, 1])
             st.session_state["demo_result"] = {
                 "score": score, "threshold": threshold, "model": model_name,
-                "profile": sample_class, "values": values,
+                "values": values,
             }
 
     with right:
@@ -268,9 +264,9 @@ with tab_demo:
             st.info("Soldan bir profil seçip değerleri ayarlayın, ardından **Riski hesapla** düğmesine basın.")
         st.markdown("#### Nasıl deneyebilirsiniz?")
         st.markdown(
-            "1. Ayrılmış veya kalmış bir örnek müşteri seçin.\n"
+            "1. Bir örnek müşteri profili seçin.\n"
             "2. Müşteri hizmetleri araması ya da kesilen çağrıyı artırın.\n"
-            "3. Risk skorunu ve eşik kararını karşılaştırın.\n"
+            "3. Risk skorunun ve eşik kararının nasıl değiştiğini inceleyin.\n"
             "4. Aynı profili iki modelle deneyin."
         )
 
