@@ -1,0 +1,13 @@
+# Local Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.mplconfig/
+.ipynb_checkpoints/
+.DS_Store
+
+# Downloaded customer data (public mirror is documented in README)
+data/*.csv
+
+# Streamlit local secrets
+.streamlit/secrets.toml
