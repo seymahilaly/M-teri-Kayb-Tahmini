@@ -168,7 +168,7 @@ col4.metric(
 )
 
 tab_demo, tab_data, tab_models = st.tabs([
-    "🎛️ Risk simülatörü", "📊 Veriyi keşfet", "🧪 Model sonuçları"
+    "🎛️ Risk simülatörü", "📊 Veriyi keşfet", "🧪 Model performansı"
 ])
 
 with tab_demo:
@@ -297,15 +297,33 @@ with tab_data:
         )
 
 with tab_models:
-    st.subheader("Aynı test kümesinde model karşılaştırması")
+    st.subheader("Hangi model hangi durumda daha uygun?")
+    st.write(
+        "Aşağıdaki sonuçlar, modellerin eğitimde kullanılmayan aynı test aboneleri üzerindeki "
+        "tahminlerini karşılaştırır. Ayrılacak müşterileri kaçırmamak mı, gereksiz risk uyarılarını "
+        "azaltmak mı istediğinize göre metrikleri yorumlayın."
+    )
     metric_rows = []
     for name, result in results.items():
-        metric_rows.append({"Model": name, **{k: result[k] for k in [
-            "Accuracy", "Precision", "Recall", "F1", "ROC-AUC"
-        ]}})
+        metric_rows.append({
+            "Model": name,
+            "Genel doğruluk": result["Accuracy"],
+            "Risk uyarısı isabeti": result["Precision"],
+            "Ayrılanları yakalama": result["Recall"],
+            "Denge puanı": result["F1"],
+            "Sıralama başarısı": result["ROC-AUC"],
+        })
     metric_df = pd.DataFrame(metric_rows).set_index("Model")
     st.dataframe(metric_df.style.format("{:.3f}"), width="stretch")
-    st.caption("Stratified %80/%20 test ayrımı, random_state=42; sınıf ağırlıkları dengelendi.")
+    with st.expander("Bu ölçüler ne anlama geliyor?"):
+        st.markdown(
+            "- **Genel doğruluk:** Tüm müşteriler içinde doğru sınıflandırılanların oranı.\n"
+            "- **Risk uyarısı isabeti:** Riskli denilenlerin ne kadarı gerçekten ayrılmış? Yüksek olması gereksiz teklifleri azaltmaya yardımcı olur.\n"
+            "- **Ayrılanları yakalama:** Gerçekten ayrılanların ne kadarı riskli olarak bulundu? Yüksek olması kaybedilecek müşterileri kaçırmamaya yardımcı olur.\n"
+            "- **Denge puanı:** Risk uyarısı isabetiyle ayrılanları yakalamayı birlikte özetler.\n"
+            "- **Sıralama başarısı:** Modelin ayrılma riski yüksek müşterileri daha üst sıraya koyma başarısı."
+        )
+    st.caption("Değerler 0–1 arasındadır; 1, ilgili ölçütte daha iyi sonucu gösterir. Test kümesi: eğitimde kullanılmayan aboneler.")
     selected = st.selectbox("Karışıklık matrisini göster", list(models), key="matrix_model")
     matrix = results[selected]["matrix"]
     fig, ax = plt.subplots(figsize=(5.3, 3.8))
@@ -321,9 +339,20 @@ with tab_models:
     ax.set_ylabel("Gerçek sınıf")
     fig.tight_layout()
     st.pyplot(fig, clear_figure=True)
+    st.markdown("**Matristeki sayıları nasıl okuyabilirsiniz?**")
+    st.markdown(
+        "- **Gerçek kaldı, tahmin kaldı:** doğru karar.\n"
+        "- **Gerçek kaldı, tahmin ayrıldı:** gereksiz risk uyarısı; elde tutma teklifi boşa gidebilir.\n"
+        "- **Gerçek ayrıldı, tahmin kaldı:** kaçırılan müşteri.\n"
+        "- **Gerçek ayrıldı, tahmin ayrıldı:** doğru yakalanan müşteri."
+    )
+    recall_winner = max(results, key=lambda model: results[model]["Recall"])
+    precision_winner = max(results, key=lambda model: results[model]["Precision"])
     st.info(
-        "Bu tek test ayrımında lojistik regresyon daha yüksek churn recall verdi. "
-        "Random Forest accuracy ve ROC-AUC’de önde. Model seçimi, yanlış alarm ve kaçırılan müşterinin maliyetine bağlıdır."
+        f"Bu testte ayrılan müşterileri yakalama oranı en yüksek model: **{recall_winner}** "
+        f"({format_percent(results[recall_winner]['Recall'])}). Gereksiz risk uyarılarını azaltma "
+        f"açısından isabeti en yüksek model: **{precision_winner}** "
+        f"({format_percent(results[precision_winner]['Precision'])}). Önceliğinize göre seçim yapın."
     )
 
 st.divider()
