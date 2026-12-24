@@ -280,7 +280,13 @@ with tab_data:
     a, b = st.columns([1.05, .95])
     with a:
         st.markdown("#### Hizmet süresine göre kayıp oranı")
-        st.bar_chart(tenure["Kayıp oranı (%)"], color="#087e78")
+        fig, ax = plt.subplots(figsize=(8, 4))
+        tenure["Kayıp oranı (%)"].plot(kind="bar", ax=ax, color="#087e78")
+        ax.set_ylabel("Kayıp oranı (%)")
+        ax.set_xlabel("Hizmet süresi")
+        ax.tick_params(axis="x", rotation=0)
+        fig.tight_layout()
+        st.pyplot(fig, clear_figure=True)
         st.dataframe(tenure[["count", "Kayıp oranı (%)"]].rename(
             columns={"count": "Abone sayısı"}
         ), width="stretch")
