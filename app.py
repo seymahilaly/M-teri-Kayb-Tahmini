@@ -77,8 +77,8 @@ st.markdown("""
 def load_data():
     if not DATA_PATH.exists():
         DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-        st.info("Cell2Cell veri dosyası indiriliyor…")
-        urllib.request.urlretrieve(DATA_URL, DATA_PATH)
+        with st.spinner("Cell2Cell veri dosyası indiriliyor…"):
+            urllib.request.urlretrieve(DATA_URL, DATA_PATH)
     return pd.read_csv(DATA_PATH)
 
 
