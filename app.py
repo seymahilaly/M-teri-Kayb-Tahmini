@@ -358,9 +358,3 @@ with tab_models:
         f"açısından isabeti en yüksek model: **{precision_winner}** "
         f"({format_percent(results[precision_winner]['Precision'])}). Önceliğinize göre seçim yapın."
     )
-
-st.divider()
-st.caption(
-    "Veri: Cell2Cell (ABD kablosuz operatörü), Duke/Teradata churn modelleme turnuvası için yayımlanmış kayıtlar. "
-    "Açık veri aynası ve modelleme ayrıntıları README’de. Eğitim demosudur; güncel operatör performansı garantisi vermez."
-)
