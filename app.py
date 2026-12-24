@@ -32,7 +32,7 @@ DROP_COLUMNS = [
     "MadeCallToRetentionTeam",
 ]
 st.set_page_config(
-    page_title="Cell2Cell | Müşteri Kaybı Laboratuvarı",
+    page_title="Cell2Cell | Müşteri Kaybı Tahmini",
     page_icon="📡",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -142,7 +142,7 @@ models, results, X, y, test_rows, model_df = train_models(df)
 st.markdown("""
 <div class="hero">
  <div class="kicker">Veri madenciliği · canlı demo</div>
- <h1>Müşteri Kaybı Laboratuvarı</h1>
+ <h1>Müşteri Kaybı Tahmini</h1>
  <p>Bir Cell2Cell abonesi seçin, müşteri davranışını değiştirin ve modelin risk skorunun nasıl değiştiğini deneyin.</p>
 </div>
 """, unsafe_allow_html=True)
