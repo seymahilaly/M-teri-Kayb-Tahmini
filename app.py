@@ -32,7 +32,7 @@ DROP_COLUMNS = [
     "MadeCallToRetentionTeam",
 ]
 st.set_page_config(
-    page_title="Cell2Cell | Müşteri Kaybı Tahmini",
+    page_title="Müşteri Kaybı Tahmini",
     page_icon="📡",
     layout="wide",
     initial_sidebar_state="expanded",
